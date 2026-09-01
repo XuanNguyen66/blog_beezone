@@ -6,7 +6,6 @@
 }
 
 body {
-    /* Font chữ hệ thống basic, sạch sẽ */
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     color: #2b2d42;
     line-height: 1.6;
@@ -202,4 +201,10 @@ html {
 }
 .post-toc ul {
     padding-left: 20px;
+}
+
+.my-custom-class {
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto; /* Căn giữa ảnh */
 }
