@@ -1,5 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blog-beezone",
+  "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./public"
   }
