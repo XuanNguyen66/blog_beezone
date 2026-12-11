@@ -1,0 +1,97 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Truncation Number | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Truncation Number</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <p>I have example:</p>
+<ul>
+<li>
+<p>int x = 53191;</p>
+</li>
+<li>
+<p>short sx = (short) x;</p>
+</li>
+</ul>
+<p>I assumed the output would remain 53191 after casting from int to short. But that was a total misconception.</p>
+<p>I finally found out why, it’s because of truncation.</p>
+<p>What is truncation?</p>
+<p>I’ve got the basic idea: The CPU truncates the high-order bits, then interprets the result based on the MSB.</p>
+<p>Go back problem able x = 53191;</p>
+<p>I will convert the decimal value 53191 to Hex by going through its binary representation.</p>
+<p>1 Hex = 4 bit</p>
+<p>53191 = 0x0000CFC7</p>
+<p>int = 4byte = 32 bit</p>
+<p>casting short = 2  byte = 16 bit</p>
+<p>Think of it like this a large box cannot fit into a tiny box, right?</p>
+<p>When fitting a large box into a tiny one, the CPU truncates it. But is the original value preserved?</p>
+<p>Why does the runtime output flip from positive to negative? Applying the formula:</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image1.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>x = 53191</p>
+<p>2^k = destination = s^16 = 65536</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image2.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>Decimal → Binary</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image3.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>Binary → Hex</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image4.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>Hex → Binary 32bit → 16, CPU truncate 16 hign-order bit, we’ve got:</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image5.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>The CPU detects that the MSB is 1. Based on this sign bit, the CPU uses Two&rsquo;s Complement logic to interpret the value.</p>
+<p>I used the formula B2Tw:</p>
+<p><figure class="my-custom-class"><img src="/truncation/blog_1/image6.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<hr>
+<p><strong>Additionally</strong>, we saw that after <strong>casting</strong>, a positive value <strong>flipped</strong> into a negative one. I believe this could lead to <strong>security vulnerabilities</strong> like <strong>buffer overflow bypasses</strong>.</p>
+<p>This is how I understand truncation. Therefore, when I write code, I must be extremely cautious with type casting.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

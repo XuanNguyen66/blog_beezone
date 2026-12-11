@@ -1,0 +1,196 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Synchronization: Semaphore | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Synchronization: Semaphore</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <p>In the Chat Room, processes use shared memory to exchange messages.
+However, shared memory also introduces a new issue: multiple processes can access the same data region simultaneously.
+For example, suppose process A is writing a message to shared memory while process B is concurrently reading from or writing to that same data region. Without a synchronization mechanism, data could be misread or overwritten.
+So, how do we ensure that only the appropriate process is allowed to access the data region at any given time?
+That is when we explore Semaphores.
+A semaphore can be used as a synchronization mechanism between processes to control which process is allowed to access shared memory at a given time.
+In the Chat Room, I use semaphores to protect read/write operations on shared memory.</p>
+<h2 id="how-do-semaphores-work">How do semaphores work?</h2>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_4/image1.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>A semaphore is like a ticket box; it is a non-negative integer. For example, consider a cinema room with only one seat and one valid ticket to enter. If the ticket is currently in use, the person who arrives later must wait outside until the current user returns the valid ticket so the next person can use it. The number of seats is represented by <strong>s</strong>.</p>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_4/image2.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>Example: s = 1;</p>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_4/image3.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>There are two types of semaphores: <strong>binary semaphores</strong> and <strong>counting semaphores</strong>. <!-- raw HTML omitted -->
+A binary semaphore can be understood as having a value of only 0 or 1. Meanwhile, a counting semaphore can be thought of as pre-allocating a specific number of valid tickets.</p>
+<h2 id="applying">Applying <!-- raw HTML omitted --></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">sem_init</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;Initinial semaphore failed&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span></code></pre></div><p>This function initializes the semaphore with three parameters:</p>
+<ul>
+<li>The first parameter is the address of the semaphore variable to be initialized.</li>
+<li>The second parameter can be 0, meaning the semaphore is only used to synchronize threads within the same process. However, since we are utilizing process concurrency here, we set it to 1 to notify the operating system that this semaphore will be shared among processes.</li>
+<li>The final parameter is the initial number of allocated &lsquo;permits&rsquo;, which is 1. In this use case, it acts as a binary semaphore: only holding a state of 0 or 1.</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">P</span>(<span style="color:#66d9ef">sem_t</span> <span style="color:#f92672">*</span>s){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">sem_wait</span>(s);
+</span></span><span style="display:flex;"><span>    };
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">V</span>(<span style="color:#66d9ef">sem_t</span> <span style="color:#f92672">*</span>s){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">sem_post</span>(s);
+</span></span><span style="display:flex;"><span>    }
+</span></span></code></pre></div><!-- raw HTML omitted -->
+<ul>
+<li>wait() acquires access</li>
+<li>post() releases access</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">handle_client_login</span>(<span style="color:#66d9ef">int</span> connfd, session_table <span style="color:#f92672">*</span>session, 
+</span></span><span style="display:flex;"><span>                        <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>client_name_out, <span style="color:#66d9ef">int</span> <span style="color:#f92672">*</span>client_idx_out) 
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> welcome_home[] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;Welcome to land chat</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">write</span>(connfd, welcome_home, <span style="color:#a6e22e">strlen</span>(welcome_home));
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> new_client[<span style="color:#ae81ff">50</span>];
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">memset</span>(new_client, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(new_client));
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">ssize_t</span> name_clientlen <span style="color:#f92672">=</span> <span style="color:#a6e22e">recv</span>(connfd, new_client, <span style="color:#66d9ef">sizeof</span>(new_client) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (name_clientlen <span style="color:#f92672">&lt;=</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (name_clientlen <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>) <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;ERR&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">size_t</span> index <span style="color:#f92672">=</span> <span style="color:#a6e22e">strcspn</span>(new_client, <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    new_client[index] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;\0&#39;</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> num_client <span style="color:#f92672">=</span> <span style="color:#66d9ef">sizeof</span>(array_client) <span style="color:#f92672">/</span> <span style="color:#66d9ef">sizeof</span>(array_client[<span style="color:#ae81ff">0</span>]); 
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> found_client <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> client_idx <span style="color:#f92672">=</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> num_client; i<span style="color:#f92672">++</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">strcmp</span>(new_client, array_client[i]) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">char</span> buf_wel[<span style="color:#ae81ff">256</span>]; 
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">snprintf</span>(buf_wel, <span style="color:#66d9ef">sizeof</span>(buf_wel), <span style="color:#e6db74">&#34;Welcome to land chat %s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, 
+</span></span><span style="display:flex;"><span>                    new_client);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">send</span>(connfd, buf_wel, <span style="color:#a6e22e">strlen</span>(buf_wel), <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>            found_client <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>            client_idx <span style="color:#f92672">=</span> i;
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>;
+</span></span><span style="display:flex;"><span>        } 
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#f92672">!</span>found_client) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">char</span> buf_err[<span style="color:#ae81ff">256</span>];
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">snprintf</span>(buf_err, <span style="color:#66d9ef">sizeof</span>(buf_err), <span style="color:#e6db74">&#34;Not find client %s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, 
+</span></span><span style="display:flex;"><span>                new_client);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">send</span>(connfd, buf_err, <span style="color:#a6e22e">strlen</span>(buf_err), <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">P</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">snprintf</span>(session<span style="color:#f92672">-&gt;</span>session_client[client_idx].client_name, 
+</span></span><span style="display:flex;"><span>             <span style="color:#66d9ef">sizeof</span>(session<span style="color:#f92672">-&gt;</span>session_client[client_idx].client_name), <span style="color:#e6db74">&#34;%s&#34;</span>, new_client);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">memset</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>msg_store[client_idx], <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">message_t</span>));
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">V</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">strncpy</span>(client_name_out, new_client, <span style="color:#ae81ff">50</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">*</span>client_idx_out <span style="color:#f92672">=</span> client_idx;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// save message client
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">write_msg</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>source_client, <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>dest_client, 
+</span></span><span style="display:flex;"><span>              <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>text_msg, session_table <span style="color:#f92672">*</span>session){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> i;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> susucess_idx <span style="color:#f92672">=</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">P</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> MAXCLIENT; i<span style="color:#f92672">++</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">strcmp</span>(session<span style="color:#f92672">-&gt;</span>session_client[i].client_name, dest_client) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">snprintf</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].from, 
+</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">sizeof</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].from), <span style="color:#e6db74">&#34;%s&#34;</span>, source_client);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">snprintf</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].to, 
+</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">sizeof</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].to), <span style="color:#e6db74">&#34;%s&#34;</span>, dest_client);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">snprintf</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].text, 
+</span></span><span style="display:flex;"><span>                    <span style="color:#66d9ef">sizeof</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].text), <span style="color:#e6db74">&#34;%s&#34;</span>, text_msg);
+</span></span><span style="display:flex;"><span>            
+</span></span><span style="display:flex;"><span>            susucess_idx <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">char</span> event_trigger <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;E&#39;</span>;
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">write</span>(notify_pipes[i][<span style="color:#ae81ff">1</span>], <span style="color:#f92672">&amp;</span>event_trigger, <span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">V</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> susucess_idx;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">read_message</span>(<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>client_name, <span style="color:#66d9ef">message_t</span> <span style="color:#f92672">*</span>out_msg, session_table <span style="color:#f92672">*</span>session) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> i;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> has_msg <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">P</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> MAXCLIENT; i<span style="color:#f92672">++</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">strcmp</span>(session<span style="color:#f92672">-&gt;</span>session_client[i].client_name, client_name) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">strlen</span>(session<span style="color:#f92672">-&gt;</span>msg_store[i].text) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">*</span>out_msg <span style="color:#f92672">=</span> session<span style="color:#f92672">-&gt;</span>msg_store[i];
+</span></span><span style="display:flex;"><span>                session<span style="color:#f92672">-&gt;</span>msg_store[i].text[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;\0&#39;</span>; 
+</span></span><span style="display:flex;"><span>                has_msg <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">V</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> has_msg;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>In the current approach, each child process must handle two I/O sources: data from the client via <strong>connfd</strong>, and messages from other processes via <strong>pipe_read_fd</strong>.</p>
+<p>If <strong>recv()</strong> and <strong>read()</strong> are called sequentially, one system call might block, preventing the process from handling the other I/O source.</p>
+<p>Therefore, I need a mechanism that allows the process to wait on multiple file descriptors simultaneously. This is where I start exploring <strong>I/O Multiplexing</strong>, beginning with <strong>select()</strong>.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

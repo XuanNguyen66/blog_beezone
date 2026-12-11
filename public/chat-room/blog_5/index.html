@@ -1,0 +1,126 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>I/O Multiplexing: select() | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">I/O Multiplexing: select()</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <h2 id="blocking-and-non-blocking">Blocking and Non-Blocking</h2>
+<p><a href="https://www.geeksforgeeks.org/operating-systems/blocking-and-nonblocking-io-in-operating-system/">https://www.geeksforgeeks.org/operating-systems/blocking-and-nonblocking-io-in-operating-system/</a></p>
+<h2 id="why-do-we-need-to-wait-on-multiple-fds">Why do we need to wait on multiple FDs?</h2>
+<p>In the chat room&rsquo;s child process, there are at least two FDs that need to be monitored:</p>
+<ul>
+<li>
+<p>connfd: The client sends messages.</p>
+</li>
+<li>
+<p>pipe_read_fd: Other processes send messages.</p>
+</li>
+</ul>
+<p>If we use two system calls, recv(connfd) and read(pipe_read_fd), sequentially, it is highly likely that recv(connfd) could block indefinitely → preventing execution from reaching read().</p>
+<p>How can a process wait on multiple FDs at the same time? → I/O multiplexing.</p>
+<h2 id="select">Select()</h2>
+<p>select() does not make the FDs non-blocking. I/O operations can still be blocking, but instead of calling recv() on each FD and potentially getting stuck on one, the process lets the kernel monitor multiple FDs and is only awakened when an FD becomes ready.</p>
+<p>Like a waiter: instead of standing at one table waiting for a request, the waiter can observe multiple tables and serve the one that needs attention first.</p>
+<p>select() allows the process to instruct the kernel to monitor a set of file descriptors and block until one or more FDs become ready for the specific type of I/O we are interested in.</p>
+<h2 id="applying">Applying</h2>
+<p>We pass the set of file descriptors to the kernel via an <strong>fd_set</strong>.</p>
+<p>Conceptually: 0 means the FD is not ready, and 1 means the FD is ready for reading.</p>
+<p>Note that this is just an illustration of <strong>fd_set</strong> for the article, not how <strong>select()</strong> literally returns an array of 0 and 1 to the user.</p>
+<p>We then register FD 3 for the <strong>client socket</strong> and FD 4 for the <strong>pipe_read_fd</strong></p>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_5/image1.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">client_chat_loop</span>(<span style="color:#66d9ef">int</span> connfd, session_table <span style="color:#f92672">*</span>session, 
+</span></span><span style="display:flex;"><span>                        <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>client_name, <span style="color:#66d9ef">int</span> client_idx) {
+</span></span><span style="display:flex;"><span>    fd_set read_fds;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> pipe_read_fd <span style="color:#f92672">=</span> notify_pipes[client_idx][<span style="color:#ae81ff">0</span>];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> max_fd <span style="color:#f92672">=</span> (connfd <span style="color:#f92672">&gt;</span> pipe_read_fd) <span style="color:#f92672">?</span> connfd : pipe_read_fd;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> buf[MAXLINE];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> n;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">FD_ZERO</span>(<span style="color:#f92672">&amp;</span>read_fds);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">FD_SET</span>(connfd, <span style="color:#f92672">&amp;</span>read_fds);       
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">FD_SET</span>(pipe_read_fd, <span style="color:#f92672">&amp;</span>read_fds); 
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">int</span> activity <span style="color:#f92672">=</span> <span style="color:#a6e22e">select</span>(max_fd <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, <span style="color:#f92672">&amp;</span>read_fds, NULL, NULL, NULL);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (activity <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">&amp;&amp;</span> errno <span style="color:#f92672">!=</span> EINTR) {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;select error&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">FD_ISSET</span>(connfd, <span style="color:#f92672">&amp;</span>read_fds)) {
+</span></span><span style="display:flex;"><span>            n <span style="color:#f92672">=</span> <span style="color:#a6e22e">recv</span>(connfd, buf, MAXLINE <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (n <span style="color:#f92672">&lt;=</span> <span style="color:#ae81ff">0</span>) <span style="color:#66d9ef">break</span>; 
+</span></span><span style="display:flex;"><span>            
+</span></span><span style="display:flex;"><span>            buf[n] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;\0&#39;</span>;
+</span></span><span style="display:flex;"><span>            buf[<span style="color:#a6e22e">strcspn</span>(buf, <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>)] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;\0&#39;</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">strncmp</span>(buf, <span style="color:#e6db74">&#34;MSG|&#34;</span>, <span style="color:#ae81ff">4</span>) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">char</span> dest[<span style="color:#ae81ff">50</span>], text[MAXLINE];
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">sscanf</span>(buf <span style="color:#f92672">+</span> <span style="color:#ae81ff">4</span>, <span style="color:#e6db74">&#34;%49[^|]|%511[^</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">]&#34;</span>, dest, text) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>) {
+</span></span><span style="display:flex;"><span>                    <span style="color:#a6e22e">write_msg</span>(client_name, dest, text, session); 
+</span></span><span style="display:flex;"><span>                }
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">FD_ISSET</span>(pipe_read_fd, <span style="color:#f92672">&amp;</span>read_fds)) {
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">char</span> dummy;
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">read</span>(pipe_read_fd, <span style="color:#f92672">&amp;</span>dummy, <span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>            
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">message_t</span> out_msg;
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">read_message</span>(client_name, <span style="color:#f92672">&amp;</span>out_msg, session) <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>) {
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">char</span> fwd_msg[<span style="color:#66d9ef">sizeof</span>(out_msg.from) <span style="color:#f92672">+</span> 
+</span></span><span style="display:flex;"><span>                            <span style="color:#66d9ef">sizeof</span>(out_msg.text) <span style="color:#f92672">+</span> <span style="color:#ae81ff">64</span>];
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">snprintf</span>(fwd_msg, <span style="color:#66d9ef">sizeof</span>(fwd_msg), <span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">[Message %s]: %s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, 
+</span></span><span style="display:flex;"><span>                            out_msg.from, out_msg.text);
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">send</span>(connfd, fwd_msg, <span style="color:#a6e22e">strlen</span>(fwd_msg), <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Why do we need max_fd + 1 in int activity = select(max_fd + 1, &amp;read_fds, NULL, NULL, NULL);?</p>
+<p>select() takes the first parameter as nfds, which is the number of file descriptors that need to be checked, starting from FD 0. Therefore, if the highest FD is 4, we pass 4 + 1 = 5 so that the kernel checks FDs 0, 1, 2, 3, and 4, as shown in the fd_set illustration above.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

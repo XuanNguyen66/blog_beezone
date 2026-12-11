@@ -1,0 +1,62 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Process Concurrency - fork() per client | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Process Concurrency - fork() per client</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <p>A chat room uses process concurrency. Each connected client is served by its own process created using <code>fork()</code>. This design is quite simple when there is only one client.</p>
+<p>However, a chat room requires multiple clients to be able to talk to one another. So if each client resides in a different process, how will these processes communicate with each other? The first idea is sharing file descriptors. If Process A knows Process B&rsquo;s socket, can it directly use system calls like <code>send()</code> or <code>write()</code>?</p>
+<p>To continue, I created a shared memory region using <code>mmap()</code> so that all processes can access the same memory. After <code>accept()</code>, each process writes its file descriptor into the shared memory mentioned above. The idea was that other processes would read this value and send data directly to the socket.</p>
+<p>However, this approach failed. Even though other processes could read the file descriptor value from shared memory, they still could not use that value to send data to the client. The reason is that shared memory only helps share data between processes; it does not change the fact that each process maintains its own file descriptor table.</p>
+<p>In this article, I explored Linux File Descriptors, which you can read more about if you&rsquo;re interested.</p>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_2/fd_table1.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p><figure class="my-custom-class"><img src="/chat-room/blog_2/fd_table2.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>In other words, i can only share a number, not the access rights to the kernel object that the file descriptor points to.</p>
+<p>Each process has its own File Descriptor Table. Therefore, even if two processes happen to have a file descriptor with the value of 4, they can still reference two completely different kernel objects—you can read more about this in Linux File Description.</p>
+<p>If we cannot share a file descriptor simply by writing its numeric value to shared memory, how then do processes in a chat server communicate with one another?</p>
+<p>I realized that the issue was not about sharing data, but rather about how processes exchange information with each other. That was also when I began exploring Inter-Process Communication (IPC). In the next article, I will continue using Shared Memory but shift my approach. Instead of trying to share file descriptors between processes, I will look into how the kernel provides IPC mechanisms for processes to exchange data safely.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

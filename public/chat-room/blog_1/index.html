@@ -1,0 +1,146 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Connection listenfd, accept(), connfd | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Connection listenfd, accept(), connfd</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">int</span> argc, <span style="color:#66d9ef">char</span> <span style="color:#f92672">**</span>argv){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> listenfd, connfd;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">socklen_t</span> clientlen;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> sockaddr_storage clientaddr;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">client_t</span> client;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(argc <span style="color:#f92672">!=</span> <span style="color:#ae81ff">2</span>){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">fprintf</span>(stderr, <span style="color:#e6db74">&#34;usage: %s &lt;port&gt;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, argv[<span style="color:#ae81ff">0</span>]);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">signal</span>(SIGCHLD, sigchld_handler);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    listenfd <span style="color:#f92672">=</span> <span style="color:#a6e22e">opent_listenfd</span>(argv[<span style="color:#ae81ff">1</span>]);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    session_table <span style="color:#f92672">*</span>session <span style="color:#f92672">=</span> <span style="color:#a6e22e">mmap</span>(NULL, <span style="color:#66d9ef">sizeof</span>(session_table) , PROT_READ 
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">|</span> PROT_WRITE, MAP_SHARED <span style="color:#f92672">|</span> MAP_ANONYMOUS, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(session <span style="color:#f92672">==</span> MAP_FAILED){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;Allocate memory failed&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">sem_init</span>(<span style="color:#f92672">&amp;</span>session<span style="color:#f92672">-&gt;</span>mutex, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;Initinial semaphore failed&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">memset</span>(session<span style="color:#f92672">-&gt;</span>session_client, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(session<span style="color:#f92672">-&gt;</span>session_client));
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> MAXCLIENT; i<span style="color:#f92672">++</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">pipe</span>(notify_pipes[i]) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">perror</span>(<span style="color:#e6db74">&#34;Pipe failed&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        clientlen <span style="color:#f92672">=</span> <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">struct</span> sockaddr_storage);
+</span></span><span style="display:flex;"><span>        connfd <span style="color:#f92672">=</span> <span style="color:#a6e22e">accept</span>(listenfd, (<span style="color:#66d9ef">struct</span> sockaddr <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>clientaddr, 
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&amp;</span>clientlen);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">fork</span>() <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">close</span>(listenfd);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">hello_client</span>(connfd,session);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">close</span>(connfd);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">close</span>(connfd);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h2 id="why-listenfd-and-connfd">Why listenfd and connfd?</h2>
+<figure class="my-custom-class"><img src="/chat-room/blog_1/connection-accepects1.png" width="100%">
+</figure>
+
+<figure class="my-custom-class"><img src="/chat-room/blog_1/connection-accepects2.png" width="100%">
+</figure>
+
+<figure class="my-custom-class"><img src="/chat-room/blog_1/connection-accepects3.png" width="100%">
+</figure>
+
+<p>One can think of listenfd as a receptionist standing at the front desk and connfd as a designated waiter assigned when a customer arrives. listenfd is used solely to wait for new connections, while connfd is used to communicate with a specific client.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">opent_listenfd</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>port){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> addrinfo hints, <span style="color:#f92672">*</span>listp, <span style="color:#f92672">*</span>p;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> listenfd, optval <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">memset</span>(<span style="color:#f92672">&amp;</span>hints, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">struct</span> addrinfo));
+</span></span><span style="display:flex;"><span>    hints.ai_socktype <span style="color:#f92672">=</span> SOCK_STREAM;
+</span></span><span style="display:flex;"><span>    hints.ai_flags <span style="color:#f92672">=</span> AI_PASSIVE <span style="color:#f92672">|</span> AI_ADDRCONFIG <span style="color:#f92672">|</span> AI_NUMERICSERV;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">getaddrinfo</span>(NULL, port, <span style="color:#f92672">&amp;</span>hints, <span style="color:#f92672">&amp;</span>listp);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span>(p <span style="color:#f92672">=</span> listp; p; p<span style="color:#f92672">-&gt;</span>ai_next){
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>((listenfd <span style="color:#f92672">=</span> <span style="color:#a6e22e">socket</span>(p<span style="color:#f92672">-&gt;</span>ai_family, p<span style="color:#f92672">-&gt;</span>ai_socktype, 
+</span></span><span style="display:flex;"><span>            p<span style="color:#f92672">-&gt;</span>ai_protocol)) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">continue</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">setsockopt</span>(listenfd, SOL_SOCKET, SO_REUSEADDR, 
+</span></span><span style="display:flex;"><span>        (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>optval, <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">int</span>));
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">bind</span>(listenfd, p<span style="color:#f92672">-&gt;</span>ai_addr, p<span style="color:#f92672">-&gt;</span>ai_addrlen) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">close</span>(listenfd);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">freeaddrinfo</span>(listp);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>p) <span style="color:#66d9ef">return</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">listen</span>(listenfd,LISTENQ) <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">close</span>(listenfd);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> listenfd;    
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>You can read more about the socket interface and the Client-Server model applied here.
+<a href="https://www.geeksforgeeks.org/c/socket-programming-cc/">https://www.geeksforgeeks.org/c/socket-programming-cc/</a></p>
+<p>To continue, listenfd is used to wait for new connections, whereas connfd represents a specific connection. Once connfd is established, the server spawns a new process to serve that client. However, when each client is handled by its own process, how do these processes communicate with one another? This is also the issue I will explore in the next section.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

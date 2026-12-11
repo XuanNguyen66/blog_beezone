@@ -1,0 +1,225 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Linux File Sharing | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Linux File Sharing</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <p><figure class="my-custom-class"><img src="/file-table/image1.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<h3 id="descriptor-table">Descriptor Table</h3>
+<p>Each process is allocated its own separate table by the kernel.</p>
+<p>As everyone is likely familiar with the &lsquo;Everything is a file&rsquo; philosophy, whenever a process requests to open a resource, the kernel handles it uniformly and returns a file descriptor number.</p>
+<p>This index does not contain the actual file content; rather, it points to the File Table.</p>
+<h3 id="file-table">File Table</h3>
+<p>This is a system-wide table that keeps track of all open files across all processes. Each row in this file table is considered an entry and contains three core pieces of information:</p>
+<p>File table entry structure:</p>
+<ul>
+<li>
+<p>Current file position (file offset): The current read/write position.</p>
+</li>
+<li>
+<p>Reference count: A counter tracking how many File Descriptors (FDs) from various processes are pointing to this entry.</p>
+</li>
+<li>
+<p>Pointer to v-node table: A pointer directed to the v-node/i-node table, which contains the actual metadata and information of the file on the disk.</p>
+</li>
+</ul>
+<h3 id="the-reference-count-mechanism">The Reference Count Mechanism</h3>
+<p>This counter helps the kernel decide when to retain or remove a file&rsquo;s state information from memory.</p>
+<p>Specifically, an entry is only removed from the file table when its refcount drops to 0, meaning no processes are using this file anymore. At that point, the kernel will delete that entry from the file table.</p>
+<p><figure class="my-custom-class"><img src="/file-table/image2.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<h3 id="v-node-table">V-node table</h3>
+<p>This is where the actual physical information of the file on the disk is stored.</p>
+<p>No matter how many processes open the same file, there is only a single v-node (or i-node) entry representing that file in the v-node table.</p>
+<h2 id="no-sharing-file">No Sharing File</h2>
+<ul>
+<li>Two processes open two different files</li>
+</ul>
+<p><figure class="my-custom-class"><img src="/file-table/image3.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>When two processes open two different files, in the file table, two different entries will be created, referencing two separate v-nodes.</p>
+<ul>
+<li>A single process opens multiple files</li>
+</ul>
+<p><figure class="my-custom-class"><img src="/file-table/image5.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p><figure class="my-custom-class"><img src="/file-table/image6.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;unistd.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;fcntl.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> fd1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">open</span>(<span style="color:#e6db74">&#34;foobar1.txt&#34;</span>, O_RDONLY);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> fd2 <span style="color:#f92672">=</span> <span style="color:#a6e22e">open</span>(<span style="color:#e6db74">&#34;foobar2.txt&#34;</span>, O_RDONLY);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> buff[<span style="color:#ae81ff">1024</span>];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">ssize_t</span> read_buff;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> ((read_buff <span style="color:#f92672">=</span> <span style="color:#a6e22e">read</span>(fd1, buff, <span style="color:#66d9ef">sizeof</span>(buff))) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">write</span>(STDOUT_FILENO, buff, read_buff);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> ((read_buff <span style="color:#f92672">=</span> <span style="color:#a6e22e">read</span>(fd2, buff, <span style="color:#66d9ef">sizeof</span>(buff))) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">write</span>(STDOUT_FILENO, buff, read_buff);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">close</span>(fd1);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">close</span>(fd2);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h2 id="independent-file-sharing">Independent File Sharing</h2>
+<p><figure class="my-custom-class"><img src="/file-table/image4.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>When two processes open the same file, Process A current file position does not affect Process B, but both point to the same v-node.</p>
+<p><figure class="my-custom-class"><img src="/file-table/image7.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p>There are two entries in the file table, but they pointer to the same v-node on disk.</p>
+<ul>
+<li>Process A</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;unistd.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;fcntl.h&gt;  </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(){
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">int</span> fd1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">open</span>(<span style="color:#e6db74">&#34;foobar.txt&#34;</span>, O_RDONLY);
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">char</span> buff[<span style="color:#ae81ff">1024</span>];
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">ssize_t</span> read_buff;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> ((read_buff <span style="color:#f92672">=</span> <span style="color:#a6e22e">read</span>(fd1, buff, <span style="color:#66d9ef">sizeof</span>(buff))) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">write</span>(STDOUT_FILENO, buff, read_buff);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">close</span>(fd1);
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><ul>
+<li>Process B</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;unistd.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;fcntl.h&gt;  </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(){
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">int</span> fd2 <span style="color:#f92672">=</span> <span style="color:#a6e22e">open</span>(<span style="color:#e6db74">&#34;foobar.txt&#34;</span>, O_RDONLY);
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">char</span> buff[<span style="color:#ae81ff">1024</span>];
+</span></span><span style="display:flex;"><span>   <span style="color:#66d9ef">ssize_t</span> read_buff;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> ((read_buff <span style="color:#f92672">=</span> <span style="color:#a6e22e">read</span>(fd2, buff, <span style="color:#66d9ef">sizeof</span>(buff))) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">write</span>(STDOUT_FILENO, buff, read_buff);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">close</span>(fd2);
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h2 id="inherited-file-sharing">Inherited File Sharing</h2>
+<p><figure class="my-custom-class"><img src="/file-table/image8.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<p><figure class="my-custom-class"><img src="/file-table/image.png" width="100%">
+</figure>
+ <!-- raw HTML omitted --></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;unistd.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;fcntl.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdlib.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> fd1;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> c;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    fd1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">open</span>(<span style="color:#e6db74">&#34;foobar.txt&#34;</span>, O_RDONLY, <span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">fork</span>() <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>){
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">read</span>(fd1, <span style="color:#f92672">&amp;</span>c, <span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Child read text = %c</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, c);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">off_t</span> offset_f1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">lseek</span>(fd1, <span style="color:#ae81ff">0</span>, SEEK_CUR);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Current file offset of child = %ld</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, offset_f1);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">exit</span>(<span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">sleep</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">read</span>(fd1, <span style="color:#f92672">&amp;</span>c, <span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Parent read text = %c</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, c);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">off_t</span> offset_f1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">lseek</span>(fd1, <span style="color:#ae81ff">0</span>, SEEK_CUR);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Current file offset parent = %ld</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, offset_f1);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">pause</span>();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">close</span>(fd1);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Child read text = H
+Current file offset of child = 1</p>
+<p>Parent read text = e
+Current file offset parent = 2</p>
+<p>Unlike calling open() twice independently, which creates two separate File Table entries, when fork() is called, the child process duplicates the parent&rsquo;s entire Descriptor Table.</p>
+<p>This means the file descriptors (fds) of both processes now point to a SINGLE shared File Table entry in the kernel. The file state is completely shared: the refcnt (reference count) increases to 2, and any operation modifying the file offset by one process will immediately affect the other.</p>
+<p>For more details on fork() and exec(), check out this post: [Link].</p>
+<hr>
+<p>The Descriptor Table is maintained per process, mapping to an entry within the kernel&rsquo;s File Table.</p>
+<p>Each <strong>open()</strong> call creates a new entry in the File Table. This entry stores the state of a specific open operation—such as the file offset, status flags, and a reference count used to determine when to free the entry from memory. This mechanism allows multiple descriptors or processes to share a state when necessary (as seen with fork() above) and acts as the target object for system calls like read() and write().</p>
+<p>Finally, the V-node represents the actual file on the filesystem, containing metadata and links to the physical data on disk.</p>
+<p>Decoupling these three layers enables the kernel to manage resources centrally, supports flexible state sharing, and prevents information duplication across processes.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

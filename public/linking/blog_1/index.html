@@ -1,0 +1,92 @@
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <title>Compiler Driver, Symbol Resolution And Relocation | </title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/"><b>BEEZONE</b></a>
+            </div>
+            <nav class="nav-links">
+                <a href="https://github.com/XuanNguyen66" target="_blank" >
+                    <img src="/images/github-logo-png_seeklogo-304612.png" alt="GitHub Profile"
+                    style="height: 1.5rem;"
+                    >
+                </a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        
+<article class="post-container">
+    <header class="post-header">
+        <h1 class="post-title">Compiler Driver, Symbol Resolution And Relocation</h1>
+    </header>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
+
+    <div class="post-content">
+        <h1 id="content">Content</h1>
+<ol>
+<li><a href="/linking/blog_1/#compilerdriver">Compiler Driver</a></li>
+<li><a href="/linking/blog_1/#symbolsandstable">Symbols and Symbol Table</a></li>
+<li><a href="/linking/blog_1/#symbolresolution">Symbol Resolution</a></li>
+<li><a href="/linking/blog_1/#relocation">Relocation</a></li>
+</ol>
+<h2 id="compilerdriver">Compiler Driver</h2>
+<p>To transform a .c file into an executable program, the system must proceed through several different phases in the compilation process.</p>
+<p>Instead of requiring the user to invoke each of these programs manually, compilation systems provide a compiler driver, such as gcc, to automate all these steps.</p>
+<ol>
+<li>Preprocessor - cpp: file prog.c -&gt; prog.i</li>
+<li>Compiler - cc1: prog.i -&gt; prog.s</li>
+<li>Assembler - as: prog.s -&gt;  prog.o</li>
+<li>Linker - ld: executable object file ./prog</li>
+</ol>
+<h2 id="symbolsandstable">Symbols and Symbol Table</h2>
+<p>Before the linker can get to work, it needs to know what it has at its disposal; this is where symbols and the symbol table come into play. To easily visualize this, imagine symbols as cooking ingredients.</p>
+<p>Functions, global variables, or static variables are the essential ingredients that need to be inventoried, whereas regular local variables are not considered symbols. However, static local variables can still appear in the symbol table because they possess a static storage duration.</p>
+<p>So, how does the linker manage this pile of ingredients?
+It does so thanks to the Symbol Table (typically located in the .symtab section of an object file). You can think of this as an &lsquo;Ingredient Inventory List&rsquo; attached to each .o file. The structure of this table clearly records:</p>
+<ul>
+<li>
+<p>Name: The name of the function or variable.</p>
+</li>
+<li>
+<p>Size: How many bytes the function or variable occupies in memory.</p>
+</li>
+<li>
+<p>Binding/Scope: Whether this ingredient is shared across the entire project (global) or is a specialty meant only for internal use within that file (local - e.g., functions/variables declared with the static keyword).</p>
+</li>
+<li>
+<p>Location (Section &amp; Offset): Which section this ingredient resides in (such as the .text section for code or .data for data) and its exact coordinates within the file.</p>
+</li>
+</ul>
+<h2 id="symbol-resolution">Symbol Resolution</h2>
+<p>Symbol Resolution is the linker&rsquo;s first mechanism to ensure that every function call and variable reference in the source code is linked to its exact corresponding definition.</p>
+<p>However, even after determining where each symbol belongs, the .o files still contain many temporary addresses. To finalize these addresses, the linker proceeds with the Relocation step.</p>
+<h2 id="relocation">Relocation</h2>
+<p>During the Assembler step (<strong>prog.s → prog.o</strong>), the assembler does not yet know the final addresses of functions or variables once all .o files are linked together.</p>
+<p>Therefore, for locations that reference these symbols, the assembler temporarily leaves placeholder values and generates relocation records to note the spots requiring future updates.</p>
+<p>When the linker executes the linking process, it uses information from the symbol table and relocation records to calculate the absolute address of each symbol. It then updates the locations still referencing them. This process is known as Relocation. <!-- raw HTML omitted --></p>
+<hr>
+<p>Up to this point, we have understood how the linker processes the .o files we write ourselves through two steps: <strong>Symbol Resolution</strong> and <strong>Relocation</strong>. However, in practice, we never build everything from scratch. We reuse pre-existing functions such as printf, malloc, or graphics and math libraries provided by third parties.</p>
+<p>These collections of pre-defined <strong>.o</strong> files are packaged into libraries. To integrate these libraries into our program, the linker provides us with two solutions featuring completely different operating mechanisms: <strong>Static Linking</strong> and <strong>Dynamic Linking</strong>.</p>
+
+    </div>
+</article>
+
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <hr>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 <b>Beezone</b></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>

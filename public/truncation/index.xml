@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Truncations on </title>
+		<link>http://localhost:1313/truncation/</link>
+		<description>Recent content in Truncations on </description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<atom:link href="http://localhost:1313/truncation/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Truncation Number</title>
+				<link>http://localhost:1313/truncation/blog_1/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/truncation/blog_1/</guid>
+				<description>&lt;p&gt;I have example:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;int x = 53191;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;short sx = (short) x;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;I assumed the output would remain 53191 after casting from int to short. But that was a total misconception.&lt;/p&gt;&#xA;&lt;p&gt;I finally found out why, it’s because of truncation.&lt;/p&gt;&#xA;&lt;p&gt;What is truncation?&lt;/p&gt;&#xA;&lt;p&gt;I’ve got the basic idea: The CPU truncates the high-order bits, then interprets the result based on the MSB.&lt;/p&gt;&#xA;&lt;p&gt;Go back problem able x = 53191;&lt;/p&gt;&#xA;&lt;p&gt;I will convert the decimal value 53191 to Hex by going through its binary representation.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
