@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Linkings on </title>
-		<link>http://localhost:1313/linking/</link>
+		<link>https://blog-beezone.nguyenthxuann.workers.dev/linking/</link>
 		<description>Recent content in Linkings on </description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -10,26 +10,26 @@
 		
 		
 		
-			<atom:link href="http://localhost:1313/linking/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://blog-beezone.nguyenthxuann.workers.dev/linking/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Compiler Driver, Symbol Resolution And Relocation</title>
-				<link>http://localhost:1313/linking/blog_1/</link>
+				<link>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/</link>
 				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/linking/blog_1/</guid>
-				<description>&lt;h1 id=&#34;content&#34;&gt;Content&lt;/h1&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://localhost:1313/linking/blog_1/#compilerdriver&#34;&gt;Compiler Driver&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://localhost:1313/linking/blog_1/#symbolsandstable&#34;&gt;Symbols and Symbol Table&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://localhost:1313/linking/blog_1/#symbolresolution&#34;&gt;Symbol Resolution&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://localhost:1313/linking/blog_1/#relocation&#34;&gt;Relocation&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;compilerdriver&#34;&gt;Compiler Driver&lt;/h2&gt;&#xA;&lt;p&gt;To transform a .c file into an executable program, the system must proceed through several different phases in the compilation process.&lt;/p&gt;&#xA;&lt;p&gt;Instead of requiring the user to invoke each of these programs manually, compilation systems provide a compiler driver, such as gcc, to automate all these steps.&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Preprocessor - cpp: file prog.c -&amp;gt; prog.i&lt;/li&gt;&#xA;&lt;li&gt;Compiler - cc1: prog.i -&amp;gt; prog.s&lt;/li&gt;&#xA;&lt;li&gt;Assembler - as: prog.s -&amp;gt;  prog.o&lt;/li&gt;&#xA;&lt;li&gt;Linker - ld: executable object file ./prog&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;symbolsandstable&#34;&gt;Symbols and Symbol Table&lt;/h2&gt;&#xA;&lt;p&gt;Before the linker can get to work, it needs to know what it has at its disposal; this is where symbols and the symbol table come into play. To easily visualize this, imagine symbols as cooking ingredients.&lt;/p&gt;</description>
+				<guid>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/</guid>
+				<description>&lt;h1 id=&#34;content&#34;&gt;Content&lt;/h1&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/#compilerdriver&#34;&gt;Compiler Driver&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/#symbolsandstable&#34;&gt;Symbols and Symbol Table&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/#symbolresolution&#34;&gt;Symbol Resolution&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/#relocation&#34;&gt;Relocation&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;compilerdriver&#34;&gt;Compiler Driver&lt;/h2&gt;&#xA;&lt;p&gt;To transform a .c file into an executable program, the system must proceed through several different phases in the compilation process.&lt;/p&gt;&#xA;&lt;p&gt;Instead of requiring the user to invoke each of these programs manually, compilation systems provide a compiler driver, such as gcc, to automate all these steps.&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Preprocessor - cpp: file prog.c -&amp;gt; prog.i&lt;/li&gt;&#xA;&lt;li&gt;Compiler - cc1: prog.i -&amp;gt; prog.s&lt;/li&gt;&#xA;&lt;li&gt;Assembler - as: prog.s -&amp;gt;  prog.o&lt;/li&gt;&#xA;&lt;li&gt;Linker - ld: executable object file ./prog&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;symbolsandstable&#34;&gt;Symbols and Symbol Table&lt;/h2&gt;&#xA;&lt;p&gt;Before the linker can get to work, it needs to know what it has at its disposal; this is where symbols and the symbol table come into play. To easily visualize this, imagine symbols as cooking ingredients.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>PIC - GOT - PLT</title>
-				<link>http://localhost:1313/linking/blog_3/</link>
+				<link>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_3/</link>
 				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/linking/blog_3/</guid>
+				<guid>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_3/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Static Linking And Dynamic Linking</title>
-				<link>http://localhost:1313/linking/blog_2/</link>
+				<link>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_2/</link>
 				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/linking/blog_2/</guid>
+				<guid>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_2/</guid>
 				<description>&lt;h1 id=&#34;content&#34;&gt;Content&lt;/h1&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Static Linking&lt;/li&gt;&#xA;&lt;li&gt;Dynamic Linking&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;h2 id=&#34;static-linking&#34;&gt;Static Linking&lt;/h2&gt;&#xA;&lt;p&gt;We can think of each object file &lt;strong&gt;(.o)&lt;/strong&gt; as a brick. When building a complete program, the linker assembles these bricks together to form an executable.&lt;/p&gt;&#xA;&lt;p&gt;When building a house, the builder (the linker) gathers all related &lt;strong&gt;.o&lt;/strong&gt; files, picks them up one by one, and pieces them together. Consequently, for large projects, the number of these .o files becomes massive and extremely difficult to manage.&lt;/p&gt;</description>
 			</item>
 	</channel>

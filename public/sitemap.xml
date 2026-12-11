@@ -2,42 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://localhost:1313/chat-room/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/</loc>
   </url><url>
-    <loc>http://localhost:1313/systemd/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/systemd/</loc>
   </url><url>
-    <loc>http://localhost:1313/categories/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/categories/</loc>
   </url><url>
-    <loc>http://localhost:1313/linking/blog_1/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_1/</loc>
   </url><url>
-    <loc>http://localhost:1313/chat-room/blog_1/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/blog_1/</loc>
   </url><url>
-    <loc>http://localhost:1313/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/</loc>
   </url><url>
-    <loc>http://localhost:1313/chat-room/blog_5/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/blog_5/</loc>
   </url><url>
-    <loc>http://localhost:1313/chat-room/blog_3/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/blog_3/</loc>
   </url><url>
-    <loc>http://localhost:1313/linking/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/linking/</loc>
   </url><url>
-    <loc>http://localhost:1313/file-table/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/file-table/</loc>
   </url><url>
-    <loc>http://localhost:1313/linking/blog_3/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_3/</loc>
   </url><url>
-    <loc>http://localhost:1313/chat-room/blog_2/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/blog_2/</loc>
   </url><url>
-    <loc>http://localhost:1313/process/blog_1/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/process/blog_1/</loc>
   </url><url>
-    <loc>http://localhost:1313/process/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/process/</loc>
   </url><url>
-    <loc>http://localhost:1313/linking/blog_2/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/linking/blog_2/</loc>
   </url><url>
-    <loc>http://localhost:1313/chat-room/blog_4/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/chat-room/blog_4/</loc>
   </url><url>
-    <loc>http://localhost:1313/tags/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/tags/</loc>
   </url><url>
-    <loc>http://localhost:1313/truncation/blog_1/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/truncation/blog_1/</loc>
   </url><url>
-    <loc>http://localhost:1313/truncation/</loc>
+    <loc>https://blog-beezone.nguyenthxuann.workers.dev/truncation/</loc>
   </url>
 </urlset>
