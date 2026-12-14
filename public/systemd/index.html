@@ -1,6 +1,6 @@
-<head>
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
     <meta charset="UTF-8">
-    <title> | </title>
+    <title>Add Systemd With Yocto | </title>
     <link rel="stylesheet" href="/css/home.css">
 </head>
 
@@ -23,13 +23,78 @@
         
 <article class="post-container">
     <header class="post-header">
-        <h1 class="post-title"></h1>
+        <h1 class="post-title">Add Systemd With Yocto</h1>
     </header>
 
     <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eaeaea;">
 
     <div class="post-content">
-        
+        <h2 id="configuring-systemd-on-yocto">Configuring <code>systemd</code> on Yocto</h2>
+<p>In the current Yocto version, the default init system is <strong>SysVinit</strong>. To switch to <code>systemd</code>, remove <code>sysvinit</code> from the system by adding the following configuration to your <code>local.conf</code> or <code>distro</code> configuration file:</p>
+<pre tabindex="0"><code class="language-bitbake" data-lang="bitbake">DISTRO_FEATURES_BACKFILL_CONSIDERED = &#34;sysvinit&#34;
+VIRTUAL-RUNTIME_initscripts = &#34; &#34;
+</code></pre><h2 id="adding-a-service">Adding a Service</h2>
+<h3 id="1-recipe-directory-structure">1. Recipe Directory Structure</h3>
+<figure class="my-custom-class"><img src="/systemd/image1.png"
+			alt="Directory structure of the hellosystemd recipe in meta-mycustom" width="100%"><figcaption>
+			<p>Directory structure of the hellosystemd recipe in meta-mycustom</p>
+		</figcaption>
+</figure>
+
+<h3 id="2-writing-the-recipe-file-hellosystemd_100bb">2. Writing the Recipe File (<code>hellosystemd_1.00.bb</code>)</h3>
+<pre tabindex="0"><code class="language-bitbake" data-lang="bitbake">DESCRIPTION = &#34;This is learn add service with systemd&#34;
+SECTION = &#34;examples&#34;
+
+LICENSE = &#34;MIT&#34;
+LIC_FILES_CHKSUM = &#34;file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302&#34;
+
+inherit systemd
+
+SYSTEMD_SERVICE:${PN} = &#34;hello.service&#34;
+
+SRC_URI:append = &#34; file://hello-service.c \
+                   file://hello.service&#34;
+
+S = &#34;${WORKDIR}&#34;
+
+do_compile() {
+    ${CC} ${CFLAGS} ${LDFLAGS} hello-service.c -o hello-service
+}
+
+do_install:append() {
+    install -d ${D}${bindir}
+    install -m 0755 hello-service ${D}${bindir}
+
+    install -d ${D}${systemd_unitdir}/system
+    install -m 0644 ${WORKDIR}/hello.service ${D}${systemd_unitdir}/system
+}
+</code></pre><figure class="my-custom-class"><img src="/systemd/image2.png" width="100%">
+</figure>
+
+<h3 id="3-verifying-the-service-on-the-target-system">3. Verifying the Service on the Target System</h3>
+<figure class="my-custom-class"><img src="/systemd/image3.png"
+			alt="Output of checking hello.service status with systemctl on QEMU" width="100%"><figcaption>
+			<p>Output of checking hello.service status with systemctl on QEMU</p>
+		</figcaption>
+</figure>
+
+<h2 id="adding-a-supervisor">Adding a Supervisor</h2>
+<p>In addition to launching processes, <code>systemd</code> acts as a <strong>process supervisor</strong> that monitors and automatically restarts a service if the process stops or crashes. To enable this behavior, add the <code>Restart</code> and <code>RestartSec</code> options under the <code>[Service]</code> section in <code>hello.service</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ini" data-lang="ini"><span style="display:flex;"><span><span style="color:#66d9ef">[Unit]</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">Description</span><span style="color:#f92672">=</span><span style="color:#e6db74">Hello Service</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">[Service]</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">ExecStart</span><span style="color:#f92672">=</span><span style="color:#e6db74">/usr/bin/hello-service</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">Restart</span><span style="color:#f92672">=</span><span style="color:#e6db74">always</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">RestartSec</span><span style="color:#f92672">=</span><span style="color:#e6db74">3</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">[Install]</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">WantedBy</span><span style="color:#f92672">=</span><span style="color:#e6db74">multi-user.target</span>
+</span></span></code></pre></div><p>After updating the recipe and running it on the target system, you can verify the supervision mechanism by terminating the process (<code>kill</code>) and observing <code>systemd</code> automatically restart the service via <code>systemctl status hello</code>:</p>
+<figure class="my-custom-class"><img src="/systemd/image4.png" width="100%">
+</figure>
+
+
     </div>
 </article>
 
