@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -21,6 +20,7 @@ main {
     padding: 40px 20px;
     max-width: 800px;
     width: 100%;
+    min-width: 0;
     margin: 0 auto;
 }
 
@@ -86,11 +86,9 @@ main {
     padding: 0;
 }
 
-
 .post-list li {
     margin-bottom: 1rem; 
 }
-
 
 .post-list li a {
     color: #0000ee; 
@@ -99,11 +97,9 @@ main {
     font-weight: 400;
 }
 
-
 .post-list li a:visited {
     color: #551a8b;
 }
-
 
 .pagination-wrapper {
     border-top: 1px solid #eceff1; 
@@ -122,7 +118,6 @@ main {
     color: #666666;
 }
 
-
 .pagination a {
     color: #0000ee; 
     text-decoration: underline;
@@ -137,6 +132,7 @@ main {
     max-width: 800px;
     margin: 0 auto;
     width: 100%;
+    min-width: 0;
     padding: 0 20px;
 }
 
@@ -161,6 +157,7 @@ main {
     font-size: 1.1rem;
     line-height: 1.7;
     color: #222222;
+    min-width: 0;
     
     overflow-wrap: break-word;
     word-wrap: break-word;
@@ -178,6 +175,49 @@ main {
 .post-content ul, .post-content ol {
     padding-left: 20px;
     margin-bottom: 20px;
+}
+
+/* Khối code và cuộn ngang */
+.post-content .highlight,
+.post-content pre {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.post-content pre {
+    background-color: #272822;
+    color: #f8f8f2;
+    padding: 16px;
+}
+
+.post-content .highlight pre {
+    margin-bottom: 0;
+}
+
+.post-content pre code {
+    display: inline-block;
+    min-width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Inline code trong đoạn văn */
+.post-content :not(pre) > code {
+    background-color: #f1f3f5;
+    color: #d63384;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+/* Chống tràn khung cho hình ảnh */
+.post-content img {
+    max-width: 100%;
+    height: auto;
 }
 
 footer {
@@ -199,6 +239,7 @@ html {
     border-left: 3px solid #0000ee;
     margin-bottom: 20px;
 }
+
 .post-toc ul {
     padding-left: 20px;
 }
