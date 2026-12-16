@@ -18,6 +18,51 @@ Instead of requiring the user to invoke each of these programs manually, compila
 1.  Assembler - as: prog.s ->  prog.o
 1.  Linker - ld: executable object file ./prog
 
+```C
+int sum(int *a, int n){
+    int i, s = 0;
+    
+    for(i = 0; i < n; i++){
+        s += a[i];
+    }
+    return s;
+}
+```
+
+
+```C
+int sum(int *a, int n);
+
+int array[2] = {1, 2};
+
+int main(){
+    int val = sum(array, 2);
+
+    return val;
+}
+```
+
+{{< figure src="image1.png" class="my-custom-class" width="100%" >}}
+
+
+### Use flags:
+- gcc -E main.c -o main.i → main.i
+- gcc -S main.c -o main.s → main.s
+- gcc -c main.c -o main.o → main.o
+- gcc main.o sum.o -o prog
+
+
+{{< figure src="image2.png" class="my-custom-class" width="100%" >}}
+
+{{< figure src="image3.png" class="my-custom-class" width="100%" >}}
+
+
+
+## Object File
+
+{{< figure src="image4.png" class="my-custom-class" width="100%" >}}
+
+
 ## Symbols and Symbol Table {#symbolsandstable}
 
 Before the linker can get to work, it needs to know what it has at its disposal; this is where symbols and the symbol table come into play. To easily visualize this, imagine symbols as cooking ingredients.

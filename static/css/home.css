@@ -247,5 +247,5 @@ html {
 .my-custom-class {
     border-radius: 12px;
     display: block;
-    margin: 0 auto; /* Căn giữa ảnh */
+    margin: 24px auto;
 }

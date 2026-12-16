@@ -45,6 +45,43 @@
 <li>Assembler - as: prog.s -&gt;  prog.o</li>
 <li>Linker - ld: executable object file ./prog</li>
 </ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sum</span>(<span style="color:#66d9ef">int</span> <span style="color:#f92672">*</span>a, <span style="color:#66d9ef">int</span> n){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> i, s <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span>(i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> n; i<span style="color:#f92672">++</span>){
+</span></span><span style="display:flex;"><span>        s <span style="color:#f92672">+=</span> a[i];
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> s;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-C" data-lang="C"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sum</span>(<span style="color:#66d9ef">int</span> <span style="color:#f92672">*</span>a, <span style="color:#66d9ef">int</span> n);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> array[<span style="color:#ae81ff">2</span>] <span style="color:#f92672">=</span> {<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>};
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(){
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> val <span style="color:#f92672">=</span> <span style="color:#a6e22e">sum</span>(array, <span style="color:#ae81ff">2</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> val;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><figure class="my-custom-class"><img src="/linking/blog_1/image1.png" width="100%">
+</figure>
+
+<h3 id="use-flags">Use flags:</h3>
+<ul>
+<li>gcc -E main.c -o main.i → main.i</li>
+<li>gcc -S main.c -o main.s → main.s</li>
+<li>gcc -c main.c -o main.o → main.o</li>
+<li>gcc main.o sum.o -o prog</li>
+</ul>
+<figure class="my-custom-class"><img src="/linking/blog_1/image2.png" width="100%">
+</figure>
+
+<figure class="my-custom-class"><img src="/linking/blog_1/image3.png" width="100%">
+</figure>
+
+<h2 id="object-file">Object File</h2>
+<figure class="my-custom-class"><img src="/linking/blog_1/image4.png" width="100%">
+</figure>
+
 <h2 id="symbolsandstable">Symbols and Symbol Table</h2>
 <p>Before the linker can get to work, it needs to know what it has at its disposal; this is where symbols and the symbol table come into play. To easily visualize this, imagine symbols as cooking ingredients.</p>
 <p>Functions, global variables, or static variables are the essential ingredients that need to be inventoried, whereas regular local variables are not considered symbols. However, static local variables can still appear in the symbol table because they possess a static storage duration.</p>
